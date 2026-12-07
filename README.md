@@ -22,6 +22,7 @@ flowchart LR
     J -->|nenhuma| M[Resposta do chat]
     K --> M
     L --> M
+    M --> N[Registra pergunta e<br/>resposta na aba HISTÓRICO]
 ```
 
 ### Planilha como base de dados
@@ -39,6 +40,7 @@ O evento vive numa planilha do Google Sheets com estas abas (modelos em `planilh
 | CARDÁPIOS, ITENS | Refeições e itens de cada fornecedor |
 | MAPA DE CAMAS | Hóspedes por acomodação |
 | DOCUMENTOS | Lista de correções e texto dos documentos originais do cliente |
+| HISTÓRICO | Cada pergunta e resposta do chat, com acesso, data e ação feita (sem senha) |
 
 A planilha é a fonte da verdade. A lista de correções vale sobre os documentos originais, e o assistente segue essa ordem de confiança.
 
@@ -61,7 +63,7 @@ A planilha é a fonte da verdade. A lista de correções vale sobre os documento
 
 - **Senhas:** nunca ficam em texto aberto. O n8n compara um SHA-256 com sal, e as senhas novas são geradas com `scripts/gerar_hash.py`.
 - **Tentativas de login:** depois de 5 erros seguidos, o acesso fica bloqueado por 15 minutos.
-- **Histórico do n8n:** execuções bem-sucedidas não ficam salvas, então a senha digitada não fica no log.
+- **Histórico do n8n:** execuções bem-sucedidas não ficam salvas, então a senha digitada não fica no log. O histórico das conversas fica na aba HISTÓRICO da planilha, sem senha.
 - **Página:** publicada no Netlify com cabeçalhos de segurança (`web/netlify.toml`): sem indexação, sem iframe e com conexão permitida só para o n8n.
 - **Planilha:** precisa ser compartilhada só com quem opera o evento, porque quem tiver o link vê o que está nela.
 

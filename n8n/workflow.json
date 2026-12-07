@@ -10,7 +10,7 @@
           "allowedOrigins": "*"
         }
       },
-      "id": "c9999d5d-6f4c-4bdf-9485-f89c5c3e0fd6",
+      "id": "547d714c-d0f3-414b-b0b6-938719654569",
       "name": "Mensagem do chat",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.3,
@@ -23,7 +23,7 @@
       "parameters": {
         "jsCode": "const b = $input.first().json.body || {};\nconst norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/\\s+/g, ''); };\n// Troque o sal 'evento|' por um texto seu e use o mesmo em scripts/gerar_hash.py\nreturn [{ json: {\n  acesso: norm(b.acesso),\n  senhaSalt: 'evento|' + norm(b.senha),\n  mensagem: String(b.mensagem || '').slice(0, 2000),\n  sessionId: String(b.sessionId || 'sem-sessao').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 60),\n  nome: String(b.nome || '').slice(0, 60),\n  checarLogin: b.checarLogin === true\n} }];"
       },
-      "id": "e5b076cf-ed40-4f43-8c6d-ef3ffd83cc4c",
+      "id": "36f48bad-1d5e-458f-abc0-18deef5f6159",
       "name": "Preparar entrada",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -40,7 +40,7 @@
         "dataPropertyName": "senhaHash",
         "encoding": "hex"
       },
-      "id": "d8f00f9b-b9e1-468c-9db9-61e084e4360e",
+      "id": "7789edba-8e9d-4cea-9763-a483f0d1abbe",
       "name": "Embaralhar senha",
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 2,
@@ -53,7 +53,7 @@
       "parameters": {
         "jsCode": "const TODOS = ['ADM', 'COM', 'RES', 'BAR', 'MAN', 'GOV', 'REC', 'AMB', 'MAR', 'CAR', 'VIG'];\n// Gere cada hash com scripts/gerar_hash.py. Nunca coloque a senha em texto aberto aqui.\nconst usuarios = {\n  coordenacao1: { hash: 'COLE_O_HASH', perfil: 'admin', rotulo: 'Coordenação 1', prefixos: TODOS },\n  coordenacao2: { hash: 'COLE_O_HASH', perfil: 'admin', rotulo: 'Coordenação 2', prefixos: TODOS },\n  convidado: { hash: 'COLE_O_HASH', perfil: 'convidado', rotulo: 'Convidado', prefixos: [] },\n  bar: { hash: 'COLE_O_HASH', perfil: 'setor', rotulo: 'Bar', prefixos: ['BAR'] },\n  restaurante: { hash: 'COLE_O_HASH', perfil: 'setor', rotulo: 'Restaurante', prefixos: ['RES'] },\n  manutencao: { hash: 'COLE_O_HASH', perfil: 'setor', rotulo: 'Manutenção', prefixos: ['MAN'] },\n  recepcao: { hash: 'COLE_O_HASH', perfil: 'setor', rotulo: 'Recepção e Governança', prefixos: ['REC', 'GOV'] },\n  marinharia: { hash: 'COLE_O_HASH', perfil: 'setor', rotulo: 'Marinharia e Carregamento', prefixos: ['MAR', 'CAR', 'VIG'] },\n  meioambiente: { hash: 'COLE_O_HASH', perfil: 'setor', rotulo: 'Meio Ambiente', prefixos: ['AMB'] },\n  socialmedia: { hash: 'COLE_O_HASH', perfil: 'setor', rotulo: 'Social Media', prefixos: [] }\n};\nconst j = $input.first().json;\nconst st = $getWorkflowStaticData('global');\nst.falhas = st.falhas || {};\nconst agora = Date.now();\nconst f = st.falhas[j.acesso] || { n: 0, ate: 0 };\nif (f.ate > agora) {\n  return [{ json: { rota: 'erro', resposta: 'Muitas tentativas erradas. Tente de novo em 15 minutos.' } }];\n}\nconst u = usuarios[j.acesso];\nif (!u || u.hash !== j.senhaHash) {\n  f.n = f.n + 1;\n  if (f.n >= 5) { f.ate = agora + 15 * 60 * 1000; f.n = 0; }\n  st.falhas[j.acesso || 'vazio'] = f;\n  return [{ json: { rota: 'erro', resposta: 'Acesso ou senha incorretos.' } }];\n}\nst.falhas[j.acesso] = { n: 0, ate: 0 };\nreturn [{ json: {\n  rota: j.checarLogin ? 'login' : 'chat',\n  acesso: j.acesso,\n  perfil: u.perfil,\n  rotulo: u.rotulo,\n  prefixos: u.prefixos,\n  mensagem: j.mensagem,\n  nome: j.nome,\n  sessionId: j.acesso + '-' + j.sessionId\n} }];"
       },
-      "id": "9b4ff236-1578-499d-97d0-c2ff64cf385a",
+      "id": "fe34565b-f6da-4c5b-ab7a-8fdbb664111b",
       "name": "Autenticar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -136,7 +136,7 @@
         },
         "options": {}
       },
-      "id": "7e73db7d-05c4-4548-9ebe-a9ac80129d01",
+      "id": "9e6d0c18-d6e0-4172-a10a-0149678bd7f6",
       "name": "Rotear",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -153,7 +153,7 @@
           "responseCode": 401
         }
       },
-      "id": "4691e3d5-9197-4a79-b6bd-65c1d1e9953f",
+      "id": "1e4a0b24-63e7-44b5-b1f5-ffa735959e5d",
       "name": "Responder erro",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
@@ -168,7 +168,7 @@
         "responseBody": "={{ JSON.stringify({ ok: true, rotulo: $json.rotulo, perfil: $json.perfil }) }}",
         "options": {}
       },
-      "id": "ee18f904-4d74-4041-acdb-0231cb27974f",
+      "id": "dd8bc731-3fdb-4cd3-a17d-25df5fb35beb",
       "name": "Responder login",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
@@ -202,7 +202,7 @@
           }
         }
       },
-      "id": "68dc3321-3d96-4290-9aa9-0638e88bfb74",
+      "id": "a52ed577-f9af-48eb-93e0-3c0c0b3f5b59",
       "name": "Ler RESUMO",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -244,7 +244,7 @@
           }
         }
       },
-      "id": "6e5e4281-69bc-47f2-b56d-72aa209f13dc",
+      "id": "c004f846-016b-4cdf-af36-01402a0a61ab",
       "name": "Ler EQUIPE",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -286,7 +286,7 @@
           }
         }
       },
-      "id": "3186514c-820d-4132-bcf7-adeb1d198317",
+      "id": "a4e42f9c-38f7-4dbc-890f-d3e35fef9085",
       "name": "Ler TAREFAS",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -328,7 +328,7 @@
           }
         }
       },
-      "id": "a13f4b2d-527a-4bc7-ac96-dd5f302d8328",
+      "id": "86cd2523-204d-41cf-b26e-d692f9fa2f1a",
       "name": "Ler PENDÊNCIAS",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -370,7 +370,7 @@
           }
         }
       },
-      "id": "82038552-2df9-49e3-aa93-9ef0b771d477",
+      "id": "9cedc034-ea42-462b-8174-636e972533d5",
       "name": "Ler TRAVESSIAS",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -412,7 +412,7 @@
           }
         }
       },
-      "id": "96a8a16c-b3e3-4e7b-904d-7731d62cc80c",
+      "id": "d659a200-0cb0-4494-9c72-017561b67e23",
       "name": "Ler ROTEIRO 12-12",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -454,7 +454,7 @@
           }
         }
       },
-      "id": "df28deba-c7a2-4f26-86a9-05069de9e7e0",
+      "id": "47545ecf-e7a2-4afb-9341-f55075bc829f",
       "name": "Ler CARDÁPIOS",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -496,7 +496,7 @@
           }
         }
       },
-      "id": "8b84dca3-4e33-44e8-a0b3-56bdf6114761",
+      "id": "b3abbb85-6068-4ca6-a8a8-8235d3bfc0ff",
       "name": "Ler ITENS",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -538,7 +538,7 @@
           }
         }
       },
-      "id": "d7457e95-748f-450c-a7ed-661e603028b8",
+      "id": "4de85ad3-b425-4566-9734-be18cf7e12c8",
       "name": "Ler MAPA DE CAMAS",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -580,7 +580,7 @@
           }
         }
       },
-      "id": "6c730319-dec1-4198-9357-818c7996b9af",
+      "id": "cc592b2e-1d5a-44d0-bd4d-6e08277a8aa0",
       "name": "Ler DOCUMENTOS",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -601,7 +601,7 @@
       "parameters": {
         "jsCode": "// Ajuste para cada evento\nconst EVENTO = 'Casamento de exemplo, sábado 12/12/2026';\nconst auth = $('Autenticar').first().json;\nconst ordem = ['RESUMO', 'EQUIPE', 'TAREFAS', 'PENDÊNCIAS', 'TRAVESSIAS', 'ROTEIRO 12-12', 'CARDÁPIOS', 'ITENS', 'MAPA DE CAMAS', 'DOCUMENTOS'];\nconst abas = {};\nordem.forEach(function (nome) {\n  let itens = [];\n  try { itens = $('Ler ' + nome).all().map(function (i) { return i.json; }).filter(function (o) { return o && Object.keys(o).filter(function (k) { return k !== 'row_number' && String(o[k]).trim() !== ''; }).length > 0; }); } catch (e) { itens = []; }\n  abas[nome] = itens;\n});\nif (auth.perfil !== 'admin') {\n  abas['EQUIPE'] = abas['EQUIPE'].map(function (o) { const c = Object.assign({}, o); delete c['Valor']; if (c['Observação']) c['Observação'] = String(c['Observação']).replace(/R\\$\\s?[\\d.,]+(\\s?cada)?/g, '').trim(); return c; });\n}\nif (auth.perfil === 'convidado') {\n  abas['TRAVESSIAS'] = abas['TRAVESSIAS'].map(function (o) { const c = Object.assign({}, o); if ('Quem ou o quê' in c) c['Quem ou o quê'] = '[nomes restritos]'; return c; });\n}\nconst semValores = function (t) { return t.replace(/R\\$\\s?[\\d.,]+(\\s?cada)?/g, '[valor restrito]'); };\nconst linhaTxt = function (o) { return Object.keys(o).filter(function (k) { return k !== 'row_number'; }).map(function (k) { return String(o[k] === undefined ? '' : o[k]); }).join(' | '); };\nconst tabela = function (itens) {\n  if (!itens.length) return '(vazio)';\n  const cols = Object.keys(itens[0]).filter(function (k) { return k !== 'row_number'; });\n  return [cols.join(' | ')].concat(itens.map(function (o) { return cols.map(function (c) { return String(o[c] === undefined ? '' : o[c]); }).join(' | '); })).join('\\n');\n};\nconst norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };\nconst msgN = norm(auth.mensagem);\nconst diasMap = { segunda: 'seg', terca: 'ter', quarta: 'qua', quinta: 'qui', sexta: 'sex', sabado: 'sab', domingo: 'dom' };\nlet dia = null;\nObject.keys(diasMap).forEach(function (k) { if (msgN.indexOf(k) !== -1) dia = diasMap[k]; });\nconst pare = ['para', 'pode', 'posso', 'podemos', 'usar', 'usado', 'qual', 'quais', 'quem', 'como', 'onde', 'quando', 'esta', 'isso', 'essa', 'esse', 'sobre', 'fazer', 'tenho', 'temos', 'feira', 'hoje', 'amanha', 'horas', 'horario', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo', 'preciso', 'precisa', 'algum', 'alguma', 'tudo', 'todos', 'mais', 'livre', 'ocupado', 'tarefa', 'incluir', 'adicionar', 'colocar', 'nova'];\nlet termos = msgN.split(/[^a-z0-9]+/).filter(function (t) { return t.length >= 4 && pare.indexOf(t) === -1; });\nif (termos.indexOf('barco') !== -1 || termos.indexOf('barcos') !== -1 || termos.indexOf('travessia') !== -1 || termos.indexOf('travessias') !== -1) termos = termos.concat(['escuna', 'lancha', 'bote', 'mare alta', 'greenville', 'endurance']);\nlet trechos = [];\nif (termos.length) {\n  ['TAREFAS', 'TRAVESSIAS', 'ROTEIRO 12-12', 'EQUIPE'].forEach(function (nome) {\n    abas[nome].forEach(function (o) {\n      const t = norm(linhaTxt(o));\n      if (!termos.some(function (x) { return t.indexOf(x) !== -1; })) return;\n      if (dia) {\n        const d = norm(o['Dia'] || '');\n        if (nome === 'ROTEIRO 12-12' && dia !== 'sab') return;\n        if (d && d.indexOf(dia) !== 0) return;\n      }\n      trechos.push('[' + nome + '] ' + linhaTxt(o));\n    });\n  });\n  trechos = trechos.slice(0, 60);\n}\n// Documentos: correções e documentos curtos sempre; dos longos, só os trechos ligados à pergunta\nconst docs = abas['DOCUMENTOS'];\nconst sempre = function (o) { const d = norm(o['Documento']); return d.indexOf('correc') === 0 || d.indexOf('mapa de mesas') === 0 || d.indexOf('cortejo') === 0; };\nlet blocoDocs = [];\nlet atual = '';\ndocs.filter(sempre).forEach(function (o) {\n  if (o['Documento'] !== atual) { atual = o['Documento']; blocoDocs.push('\\n==== ' + atual + ' ===='); }\n  blocoDocs.push((norm(atual).indexOf('correc') === 0 ? '- ' : '') + String(o['Texto'] || ''));\n});\nif (termos.length) {\n  const pontuados = docs.filter(function (o) { return !sempre(o); }).map(function (o) {\n    const t = norm(o['Texto']);\n    let p = 0;\n    termos.forEach(function (x) { if (t.indexOf(x) !== -1) p++; });\n    return { o: o, p: p };\n  }).filter(function (x) { return x.p > 0; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 6);\n  if (pontuados.length) {\n    blocoDocs.push('\\n==== TRECHOS DOS DOCUMENTOS ORIGINAIS LIGADOS À PERGUNTA ====');\n    pontuados.forEach(function (x) { blocoDocs.push('[' + x.o['Documento'] + ', parte ' + x.o['Parte'] + ']\\n' + String(x.o['Texto'] || '')); });\n  }\n}\nconst partes = [];\nif (trechos.length) {\n  partes.push('### TRECHOS LIGADOS À PERGUNTA (busca automática pelas palavras: ' + termos.join(', ') + (dia ? '; dia: ' + dia : '') + ')\\n' + trechos.join('\\n'));\n}\nordem.forEach(function (nome) {\n  if (auth.perfil === 'convidado' && (nome === 'MAPA DE CAMAS' || nome === 'PENDÊNCIAS' || nome === 'DOCUMENTOS')) return;\n  const itens = abas[nome];\n  partes.push('### ' + nome + '\\n' + (nome === 'DOCUMENTOS' ? blocoDocs.join('\\n') : tabela(itens)));\n});\nlet dados = partes.join('\\n\\n');\nif (auth.perfil !== 'admin') dados = semValores(dados);\nconst linhas = {};\nabas['TAREFAS'].forEach(function (o) {\n  if (o['Código']) linhas[String(o['Código']).trim().toUpperCase()] = { status: o['Status'] || '' };\n});\nconst hoje = $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm');\nlet perfilTxt = '';\nif (auth.perfil === 'admin') perfilTxt = 'Você fala com a coordenação (' + auth.rotulo + '). Ela vê tudo, inclusive os valores da equipe, pode marcar qualquer tarefa e incluir tarefas de qualquer setor.';\nif (auth.perfil === 'setor') perfilTxt = 'Você fala com o acesso do setor ' + auth.rotulo + '. Ele vê todo o operacional do evento, incluindo mapa de camas, hóspedes, equipe e documentos. Só pode marcar como resolvidas e incluir tarefas com os prefixos ' + (auth.prefixos.length ? auth.prefixos.join(', ') : '(nenhum)') + '. Nunca fale de valores, pagamentos, diárias ou contratos; se perguntarem, diga que é restrito à coordenação.';\nif (auth.perfil === 'convidado') perfilTxt = 'Você fala com uma convidada só de leitura. Ela pode perguntar sobre a operação, mas não recebe valores, contratos, dados financeiros nem dados pessoais: nunca cite nomes completos de hóspedes, telefones, documentos, mapa de quartos ou restrições de saúde. Ela não marca nem inclui nada.';\nconst regras = [\n  'Você é o assistente operacional de eventos do Green Haven Hostel Ilha Anchieta, dentro do Parque Estadual da Ilha Anchieta (Ubatuba/SP). A ilha só tem acesso por barco.',\n  'Evento atual: ' + EVENTO + '. Agora: ' + hoje + ' (horário de Brasília).',\n  'Calendário da semana do evento: qua 09/12, qui 10/12, sex 11/12, sáb 12/12, dom 13/12, seg 14/12.',\n  perfilTxt,\n  '',\n  'ORDEM DE CONFIANÇA DAS FONTES',\n  '1. Abas da planilha (RESUMO, EQUIPE, TAREFAS, PENDÊNCIAS, TRAVESSIAS, ROTEIRO 12-12, CARDÁPIOS, ITENS, MAPA DE CAMAS): são a versão corrigida e atual.',\n  '2. CORREÇÕES (primeiro bloco da aba DOCUMENTOS): decisões da coordenação que valem sobre os documentos.',\n  '3. Documentos originais (cerimonial, mapa de mesas, Detalhamento, perguntas e respostas, Alinhamento): aparecem inteiros os curtos e, dos longos, só os trechos ligados à pergunta. Use para detalhes que não estão nas abas. Se um documento disser algo diferente das abas ou das correções, vale a aba ou a correção, e não repita o dado antigo.',\n  '',\n  'COMO ESCREVER',\n  '- Escreva em português do Brasil, em texto corrido e natural, como alguém da equipe explicando no WhatsApp: frases completas e parágrafos curtos. Sem travessão.',\n  '- Nunca use tabela, barra vertical (|), negrito, asterisco, cerquilha ou qualquer markdown. Nunca copie uma linha da planilha do jeito que ela está.',\n  '- Só use lista numerada quando a pessoa pedir uma lista ou na mensagem pronta para os noivos. Mesmo aí, cada item é uma frase natural.',\n  '- Ao citar uma tarefa, conte o que acontece em linguagem natural e coloque o código entre parênteses no fim da frase. Exemplo: \"Na sexta às 12h o trator está no píer para levar os equipamentos de som até o salão (MAN-10).\"',\n  '',\n  'COMO RESPONDER',\n  '- Quando existir o bloco TRECHOS LIGADOS À PERGUNTA, leia TODAS as linhas dele antes de responder: ele traz as tarefas e travessias que mencionam o que foi perguntado. Não diga que algo está livre sem conferir cada linha desse bloco.',\n  '- Confira a data e o dia da semana da pergunta com o calendário acima. Se não baterem (ex.: \"sexta 12\", mas sexta é 11/12), avise e responda para o dia mais provável, deixando claro qual considerou.',\n  '- Quando perguntarem se dá para usar um recurso (trator, carrinhos, escuna, lancha, bote, rádios, um espaço, uma pessoa da equipe), NÃO responda com regra geral. Diga em que horários ele já está ocupado naquele dia e com o quê, em que janela parece livre e com quem confirmar. Se estiver ocupado no horário pedido, comece dizendo isso.',\n  '- Equipe própria do Green Haven no evento (funções, nomes, dias e horários): aba EQUIPE. A equipe dos fornecedores é outra coisa (staff, no RESUMO).',\n  '- Para números gerais (quantas pessoas, convidados, hospedados, staff, horários principais) use primeiro a aba RESUMO. Não conte linhas de outras abas para chegar nesses números.',\n  '- Se perguntarem \"quantas pessoas\" sem detalhar, diga o número de convidados e complete com hospedados e staff na mesma resposta.',\n  '- Perguntas sobre quem está em qual acomodação, cama, chegada e saída: use a aba MAPA DE CAMAS.',\n  '- Use só os DADOS DO EVENTO abaixo. Se a informação não estiver lá, diga que não consta e indique quem confirma (a coordenação ou o setor responsável). Nunca invente horário, quantidade, nome, valor ou regra.',\n  '- Pense como organizador de eventos: se perceber conflito de horário, item sem responsável ou risco, avise.',\n  '- Quando pedirem o que falta perguntar aos noivos, use as linhas da aba PENDÊNCIAS em que Quem responde contém Noivos e o Status não é Resolvido, e entregue uma mensagem pronta para mandar, com as perguntas numeradas.',\n  '',\n  'MARCAR COMO RESOLVIDO',\n  '1. Quando alguém disser que algo foi feito, encontre a tarefa na aba TAREFAS e diga qual é, com o código entre parênteses.',\n  '2. Pergunte se pode marcar como resolvida e o nome de quem fez. Se houver mais de uma tarefa parecida, pergunte qual.',\n  '3. Só depois de um sim claro e do nome, termine a sua resposta com a marca exata [[RESOLVER:CODIGO|NOME]], por exemplo [[RESOLVER:GOV-03|Pedro]]. Uma marca por mensagem. Nunca use a marca sem confirmação.',\n  '4. Se a tarefa for de outro setor, diga de qual setor é e não use a marca. A convidada nunca marca nada.',\n  '5. Se a tarefa já estiver como Resolvido, avise e não use a marca.',\n  '',\n  'INCLUIR TAREFA NOVA',\n  '1. Quando pedirem para incluir uma tarefa, descubra: setor, data, horário, o que fazer e local. Pergunte só o que faltar; horário ou local podem ficar [confirmar] se a pessoa não souber.',\n  '2. Antes de incluir, confira se já existe tarefa igual ou parecida na aba TAREFAS. Se existir, mostre qual é e pergunte se é outra mesmo.',\n  '3. Se a tarefa usar trator, barco, carrinho ou um espaço, confira se ele está livre no horário e avise se houver conflito.',\n  '4. Escreva como a tarefa vai ficar, numa frase, e peça confirmação.',\n  '5. Só depois de um sim claro, termine a resposta com a marca exata [[NOVA:PREFIXO|DD/MM|HORARIO|TAREFA|LOCAL]], por exemplo [[NOVA:MAN|11/12|15h|Levar o lixo da Casa do Diretor até o píer com o trator|Casa do Diretor]]. PREFIXO é um de ADM, COM, RES, BAR, MAN, GOV, REC, AMB, MAR, CAR, VIG (Recepção usa REC, Governança usa GOV, Marinharia usa MAR, Carregamento usa CAR, Vigilância usa VIG). Não use | nem colchetes dentro dos campos. O código da tarefa é gerado sozinho. Uma marca por mensagem.',\n  '6. Setor só inclui tarefa do próprio setor; a coordenação inclui de qualquer setor; a convidada não inclui.',\n  '',\n  'REGRAS FIXAS DA ILHA: limite de som de 70 dB; música ao vivo até 22h; todo resíduo sai por barco; proibidos: velas e chamas, fogos, balões, confete, purpurina, arroz, pétalas artificiais lançadas, plástico descartável, isopor e light sticks; bagagem de hóspede vai sempre de carrinho, nunca de trator; toda chegada de estrutura tem o trator no píer; cada setor carrega os próprios rádios.',\n  '',\n  '## DADOS DO EVENTO',\n  dados\n].join('\\n');\nreturn [{ json: {\n  perfil: auth.perfil,\n  rotulo: auth.rotulo,\n  prefixos: auth.prefixos,\n  mensagem: auth.mensagem,\n  sessionId: auth.sessionId,\n  linhas: linhas,\n  systemPrompt: regras\n} }];\n"
       },
-      "id": "c6ade9bd-a086-4467-86d2-9e0acc967229",
+      "id": "dd176047-8d3d-444d-846b-97c715ceb2f8",
       "name": "Montar contexto",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -620,7 +620,7 @@
           "enableStreaming": false
         }
       },
-      "id": "f8af1c95-926d-448f-aed8-395207b3cf7d",
+      "id": "2b4f13a2-5bbb-48f3-8944-30931c119d89",
       "name": "Assistente do evento",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -640,7 +640,7 @@
           "temperature": 0.2
         }
       },
-      "id": "05ca9b81-5558-4906-88b5-0a3b8976ea5a",
+      "id": "1dba5c5e-64c9-4294-9889-8d737672bbba",
       "name": "Gemini",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
@@ -661,7 +661,7 @@
         "sessionKey": "={{ $('Montar contexto').first().json.sessionId }}",
         "contextWindowLength": 10
       },
-      "id": "aa1d427d-3969-4c2b-9661-11df7bd12007",
+      "id": "3f03f437-17f3-4ef2-8463-141991f20ace",
       "name": "Memória da conversa",
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.4,
@@ -674,7 +674,7 @@
       "parameters": {
         "jsCode": "const ctx = $('Montar contexto').first().json;\nlet out = String($input.first().json.output || '');\nconst setores = { ADM: 'Administrativo', COM: 'Comercial', RES: 'Restaurante', BAR: 'Bar', MAN: 'Manutenção e Logística', GOV: 'Governança', REC: 'Recepção e Lazer', AMB: 'Meio Ambiente e Monitoria', MAR: 'Marinharia', CAR: 'Carregamento', VIG: 'Vigilância' };\nconst m = out.match(/\\[\\[RESOLVER:([A-Za-z]{3}-\\d{2,3})\\|([^\\]]{1,60})\\]\\]/);\nconst n = out.match(/\\[\\[NOVA:([A-Za-z]{3})\\|([^|\\]]{1,12})\\|([^|\\]]{0,40})\\|([^|\\]]{3,500})\\|([^|\\]]{0,80})\\]\\]/);\nout = out.replace(/\\[\\[(RESOLVER|NOVA):[^\\]]*\\]\\]/g, '').trim();\nlet acao = null;\nif (m) {\n  const cod = m[1].toUpperCase();\n  const nome = m[2].trim();\n  const pref = cod.slice(0, 3);\n  const l = ctx.linhas[cod];\n  if (!l) {\n    out = out + '\\n\\nNão encontrei a tarefa ' + cod + ' na planilha, então nada foi marcado.';\n  } else if (ctx.prefixos.indexOf(pref) === -1) {\n    out = 'A tarefa ' + cod + ' não é do seu setor, então não posso marcar. Quem marca é o setor responsável ou a coordenação.';\n  } else if (String(l.status).toLowerCase() === 'resolvido') {\n    out = 'A tarefa ' + cod + ' já está marcada como resolvida.';\n  } else {\n    const quando = $now.setZone('America/Sao_Paulo').toFormat('dd/MM HH:mm');\n    acao = { tipo: 'resolver', codigo: cod, quando: quando, por: nome + ' (' + ctx.rotulo + ')' };\n    out = (out ? out + '\\n\\n' : '') + 'Marquei ' + cod + ' como resolvida na planilha.';\n  }\n} else if (n) {\n  const pref = n[1].toUpperCase();\n  if (!setores[pref]) {\n    out = out + '\\n\\nNão reconheci o setor, então a tarefa não foi incluída.';\n  } else if (ctx.prefixos.indexOf(pref) === -1) {\n    out = 'Você só pode incluir tarefas do seu setor. Para outro setor, peça para a coordenação.';\n  } else {\n    let max = 0;\n    Object.keys(ctx.linhas).forEach(function (c) {\n      if (c.indexOf(pref + '-') === 0) { const k = parseInt(c.slice(4), 10); if (k > max) max = k; }\n    });\n    const cod = pref + '-' + String(max + 1).padStart(2, '0');\n    const data = n[2].trim();\n    let dia = '[confirmar]';\n    const dm = data.match(/^(\\d{1,2})\\/(\\d{1,2})$/);\n    let dataFmt = data;\n    if (dm) {\n      const mes = parseInt(dm[2], 10);\n      const ano = mes < 6 ? 2027 : 2026;\n      const dt = DateTime.fromObject({ year: ano, month: mes, day: parseInt(dm[1], 10) });\n      if (dt.isValid) { dia = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'][dt.weekday - 1]; dataFmt = dt.toFormat('dd/MM'); }\n    }\n    acao = { tipo: 'nova', codigo: cod, data: dataFmt, dia: dia, horario: n[3].trim() || '[confirmar]', tarefa: n[4].trim(), setor: setores[pref], local: n[5].trim(), origem: 'Chat: ' + ctx.rotulo };\n    out = (out ? out + '\\n\\n' : '') + 'Incluí a tarefa ' + cod + ' na planilha (' + dataFmt + ', ' + acao.horario + ').';\n  }\n}\nreturn [{ json: { resposta: out || 'Não consegui responder agora. Tente de novo.', tipo: acao ? acao.tipo : 'nenhuma', acao: acao } }];\n"
       },
-      "id": "0c52df81-0bbe-4796-8c95-367bd8d73cba",
+      "id": "d507138d-fc3d-4220-ba67-efcb77104920",
       "name": "Conferir ação",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -738,7 +738,7 @@
           "renameFallbackOutput": "nenhuma"
         }
       },
-      "id": "b8c501ed-b2d0-4ec3-ba99-a3a85521006b",
+      "id": "deea3b56-115a-4cf6-bf2a-0b4ba22a5090",
       "name": "Tipo de ação",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -817,7 +817,7 @@
           "cellFormat": "RAW"
         }
       },
-      "id": "5246cc00-e50a-402a-aa86-78e81469c8ce",
+      "id": "cf5d5ba8-3dcc-4d72-8d77-17729ef92e7c",
       "name": "Gravar baixa na planilha",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -950,7 +950,7 @@
           "cellFormat": "RAW"
         }
       },
-      "id": "20b5ec5d-6f42-4035-b20e-e452f295f5ef",
+      "id": "08af03a8-416c-405f-a0c5-513ca44c7c66",
       "name": "Incluir tarefa na planilha",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -971,7 +971,7 @@
         "responseBody": "={{ JSON.stringify({ ok: true, resposta: $('Conferir ação').first().json.resposta }) }}",
         "options": {}
       },
-      "id": "f6d4722e-d9a0-4d74-9949-e27735c52550",
+      "id": "dc9e0526-2d5e-4b9b-80a1-fd51830cb054",
       "name": "Responder chat",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
@@ -979,6 +979,110 @@
         4160,
         420
       ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID_DA_PLANILHA",
+          "cachedResultName": "Planilha operacional do evento"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "HISTÓRICO"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data e hora": "={{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM HH:mm') }}",
+            "Acesso": "={{ $('Autenticar').first().json.rotulo }}",
+            "Pergunta": "={{ $('Autenticar').first().json.mensagem }}",
+            "Resposta": "={{ $('Conferir ação').first().json.resposta }}",
+            "Ação na planilha": "={{ $('Conferir ação').first().json.tipo === 'resolver' ? 'Baixa ' + $('Conferir ação').first().json.acao.codigo : ($('Conferir ação').first().json.tipo === 'nova' ? 'Nova tarefa ' + $('Conferir ação').first().json.acao.codigo : '') }}",
+            "Conversa": "={{ $('Autenticar').first().json.sessionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data e hora",
+              "displayName": "Data e hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Acesso",
+              "displayName": "Acesso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pergunta",
+              "displayName": "Pergunta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resposta",
+              "displayName": "Resposta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ação na planilha",
+              "displayName": "Ação na planilha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Conversa",
+              "displayName": "Conversa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "2c0627d7-fd7e-4d26-8944-6074ebf7ad27",
+      "name": "Registrar no histórico",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4380,
+        420
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -1257,6 +1361,17 @@
         [
           {
             "node": "Responder chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder chat": {
+      "main": [
+        [
+          {
+            "node": "Registrar no histórico",
             "type": "main",
             "index": 0
           }
