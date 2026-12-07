@@ -6,6 +6,10 @@ Cada setor (bar, restaurante, recepção, manutenção, marinharia e meio ambien
 
 ## Como funciona
 
+![Fluxo do chat no n8n](docs/fluxo-n8n.png)
+
+*O fluxo no n8n: login, leitura das abas da planilha, assistente com Gemini e as ações na planilha (baixa, tarefa nova e histórico).*
+
 ```mermaid
 flowchart LR
     A[Página HTML<br/>login por setor] -->|POST| B[Webhook n8n]
