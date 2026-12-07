@@ -1,0 +1,4 @@
+.env
+*.xlsx
+dados/
+documentos-do-evento/
